@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist productivity and cost</title>
+<meta name="claude:search" content="Interactive demo dashboard of monthly AI video production productivity and cost efficiency on synthetic data. Filter by month and pod, read KPI cards, a cost split by bucket, a cost-versus-output scatter of artists against a target line, a sortable artist leaderboard, a project cost table and a runtime reconciliation check. Similar to a workforce productivity or unit-economics scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <span class="pill">Synthetic Demo Data — recreated for portfolio demonstration</span>
+      <span style="display:flex;gap:14px;align-items:center">
+        <a href="https://connectankitpatel1999-ap.github.io">← Portfolio</a>
+        <button id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+      </span>
+    </div>
+    <h1 id="headline">Artist productivity &amp; cost efficiency</h1>
+    <p class="sub" id="subline">Monthly output minutes, cost per output minute against target, and where efficiency spreads across artists and projects.</p>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="wrap band" style="padding-block:0">
+    <label for="fMonth">Month<select id="fMonth"></select></label>
+    <label for="fPod">Pod<select id="fPod"></select></label>
+    <button class="btn" id="reset" type="button">Reset</button>
+  </div>
+</div>
+
+<main class="band">
+  <div class="wrap">
+    <section aria-label="Key figures"><div class="kpis" id="kpis"></div></section>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2>Cost split</h2>
+        <p class="hint">Gross spend by cost bucket for the current filter.</p>
+        <div class="bars" id="split"></div>
+      </section>
+      <section class="panel">
+        <h2>Cost vs output, by artist</h2>
+        <p class="hint">Each dot is one artist. Dashed line is the cost-per-minute target. Hover or tap a dot for details.</p>
+        <div class="chart" id="chart"><svg id="sc" role="img" aria-label="Scatter of output minutes against cost per output minute for each artist"></svg><div class="tip" id="tip"></div></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>At or under target</span><span><i style="background:var(--red)"></i>Over target</span></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>Artist leaderboard</h2>
+      <div class="tools">
+        <p class="hint" style="margin:0">Sorted by net cost per output minute. Click a heading to re-sort.</p>
+        <input type="search" id="q" placeholder="Search artist or pod" aria-label="Search artists">
+      </div>
+      <div class="scroll">
+        <table id="tblA">
+          <thead><tr>
+            <th><button data-k="name">Artist</button></th>
+            <th><button data-k="pod">Pod</button></th>
+            <th class="num"><button data-k="projects">Projects</button></th>
+            <th class="num"><button data-k="minutes">Output min</button></th>
+            <th class="num"><button data-k="net">Net spend</button></th>
+            <th class="num"><button data-k="cpm">$ / min</button></th>
+            <th class="num"><button data-k="gpm">Video gens / min</button></th>
+            <th class="num"><button data-k="refund">Refund %</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="pinfoA"></span><div><button class="btn" id="prevA" type="button">Previous</button><button class="btn" id="nextA" type="button">Next</button></div></div>
+    </section>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>Project cost view</h2>
+      <p class="hint">Spend and efficiency per project. The bar shows the video share of each project's spend.</p>
+      <div class="scroll">
+        <table id="tblP">
+          <thead><tr>
+            <th><button data-k="title">Project</button></th>
+            <th><button data-k="format">Format</button></th>
+            <th class="num"><button data-k="artists">Artists</button></th>
+            <th class="num"><button data-k="minutes">Output min</button></th>
+            <th class="num"><button data-k="net">Net spend</button></th>
+            <th class="num"><button data-k="cpm">$ / min</button></th>
+            <th><button data-k="video">Video share</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="pinfoP"></span><div><button class="btn" id="prevP" type="button">Previous</button><button class="btn" id="nextP" type="button">Next</button></div></div>
+    </section>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>Final-runtime reconciliation</h2>
+      <p class="hint">Tracker runtime (sum of artist output) against the final delivered runtime. Differences within ±5% count as matched.</p>
+      <div class="score" id="rscore"></div>
+      <div class="scroll">
+        <table id="tblR">
+          <thead><tr><th>Month</th><th>Project</th><th class="num">Tracker min</th><th class="num">Final min</th><th class="num">Difference</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="rnote" style="margin-top:10px"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Synthetic Demo Data — recreated for portfolio demonstration. Artists, pods, projects and costs are invented. Regenerate with <code>python scripts/generate_synthetic_data.py --seed 3</code>. Built by <a href="https://connectankitpatel1999-ap.github.io">Ankit Patel</a>.</p>
+  </div>
+</footer>
+
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
